@@ -539,6 +539,7 @@
 };
 
 &wifi {
+	qcom,calibration-variant = "Nothing_FroggerPro";
 	status = "okay";
 };
 
