@@ -934,17 +934,17 @@
 };
 
 &swr2 {
-	/* One master port per ADC preserves the stock slave offsets/lanes. */
-	qcom,ports-sinterval-low =	/bits/ 8 <0x01 0x01 0x01 0x03 0x03>;
-	qcom,ports-offset1 =		/bits/ 8 <0x01 0x01 0x00 0x01 0x01>;
-	qcom,ports-lane-control =	/bits/ 8 <0x00 0x01 0x01 0x00 0x00>;
+	/* Port 1 is PCM output. Use a separate input per ADC on ports 2-4. */
+	qcom,ports-sinterval-low =	/bits/ 8 <0x01 0x01 0x01 0x01 0x07>;
+	qcom,ports-offset1 =		/bits/ 8 <0x00 0x01 0x01 0x00 0x00>;
+	qcom,ports-lane-control =	/bits/ 8 <0x01 0x00 0x01 0x01 0x00>;
 	status = "okay";
 
 	wcd9378_tx: codec@0,3 {
 		compatible = "sdw20217011000";
 		reg = <0 3>;
 		qcom,control-device;
-		qcom,port-mapping = <1 2 3 4 5>;
+		qcom,port-mapping = <2 3 4 3 4>;
 	};
 };
 
