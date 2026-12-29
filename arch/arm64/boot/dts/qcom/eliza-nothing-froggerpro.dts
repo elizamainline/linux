@@ -539,7 +539,17 @@
 };
 
 &wifi {
+	compatible = "qcom,wcn6755-wifi", "qcom,wcn6750-wifi";
+
 	qcom,calibration-variant = "Nothing_FroggerPro";
+
+	vdd-cx-mx-supply = <&vreg_s3b>;
+	vdd-1.8-xo-supply = <&vreg_s1b>;
+	vdd-1.3-rfa-supply = <&vreg_s2b>;
+	vdd-1.8-io-supply = <&vreg_l11b>;
+
+	pinctrl-0 = <&wifi_sw_ctrl>;
+	pinctrl-names = "default";
 	status = "okay";
 };
 
@@ -1058,6 +1068,11 @@
 			bias-disable;
 			output-low;
 		};
+	};
+
+	wifi_sw_ctrl: wifi-sw-ctrl-state {
+		pins = "gpio81";
+		function = "wcn_sw_ctrl";
 	};
 
 	wcd_reset_default: wcd-reset-default-state {
