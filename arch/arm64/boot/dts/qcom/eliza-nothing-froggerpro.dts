@@ -221,9 +221,10 @@
 			no-map;
 		};
 
-		/* Keep the bootloader framebuffer out of Linux memory. */
-		framebuffer@fc800000 {
+		/* Keep the bootloader framebuffer accessible during display handover. */
+		cont_splash_mem: framebuffer@fc800000 {
 			reg = <0x0 0xfc800000 0x0 (1260 * 2800 * 4)>;
+			iommu-addresses = <&mdss 0x0 0xfc800000 0x0 (1260 * 2800 * 4)>;
 			no-map;
 		};
 	};
@@ -861,6 +862,7 @@
 };
 
 &mdss {
+	memory-region = <&cont_splash_mem>;
 	status = "okay";
 };
 
