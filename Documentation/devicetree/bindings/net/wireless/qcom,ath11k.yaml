@@ -99,6 +99,24 @@ properties:
     items:
       - const: wlan-smp2p-out
 
+  vdd-cx-mx-supply:
+    description: WCN6750 core supply.
+
+  vdd-1.8-xo-supply:
+    description: WCN6750 XO supply.
+
+  vdd-1.3-rfa-supply:
+    description: WCN6750 RF analog supply.
+
+  vdd-1.8-io-supply:
+    description: WCN6750 I/O supply.
+
+dependencies:
+  vdd-cx-mx-supply: [vdd-1.8-xo-supply, vdd-1.3-rfa-supply, vdd-1.8-io-supply]
+  vdd-1.8-xo-supply: [vdd-cx-mx-supply]
+  vdd-1.3-rfa-supply: [vdd-cx-mx-supply]
+  vdd-1.8-io-supply: [vdd-cx-mx-supply]
+
 required:
   - compatible
   - reg
@@ -271,6 +289,13 @@ allOf:
             - description: interrupt event for ring DP20
             - description: interrupt event for ring DP21
             - description: interrupt event for ring DP22
+
+    else:
+      properties:
+        vdd-cx-mx-supply: false
+        vdd-1.8-xo-supply: false
+        vdd-1.3-rfa-supply: false
+        vdd-1.8-io-supply: false
 
 examples:
   - |
