@@ -411,9 +411,15 @@ static int ath11k_ahb_power_up(struct ath11k_base *ab)
 	struct ath11k_ahb *ab_ahb = ath11k_ahb_priv(ab);
 	int ret;
 
-	ret = rproc_boot(ab_ahb->tgt_rproc);
+	ret = regulator_bulk_enable(ab_ahb->num_vregs, ab_ahb->vregs);
 	if (ret)
+		return ret;
+
+	ret = rproc_boot(ab_ahb->tgt_rproc);
+	if (ret) {
 		ath11k_err(ab, "failed to boot the remote processor Q6\n");
+		regulator_bulk_disable(ab_ahb->num_vregs, ab_ahb->vregs);
+	}
 
 	return ret;
 }
@@ -423,6 +429,32 @@ static void ath11k_ahb_power_down(struct ath11k_base *ab, bool is_suspend)
 	struct ath11k_ahb *ab_ahb = ath11k_ahb_priv(ab);
 
 	rproc_shutdown(ab_ahb->tgt_rproc);
+	regulator_bulk_disable(ab_ahb->num_vregs, ab_ahb->vregs);
+}
+
+static int ath11k_ahb_get_wcn6750_supplies(struct ath11k_base *ab)
+{
+	static const struct regulator_bulk_data supplies[] = {
+		{ .supply = "vdd-cx-mx" },
+		{ .supply = "vdd-1.8-xo" },
+		{ .supply = "vdd-1.3-rfa" },
+		{ .supply = "vdd-1.8-io" },
+	};
+	struct ath11k_ahb *ab_ahb = ath11k_ahb_priv(ab);
+	int ret;
+
+	if (ab->hw_rev != ATH11K_HW_WCN6750_HW10 ||
+	    !device_property_present(ab->dev, "vdd-cx-mx-supply"))
+		return 0;
+
+	ret = devm_regulator_bulk_get_const(ab->dev, ARRAY_SIZE(supplies),
+					    supplies, &ab_ahb->vregs);
+	if (ret)
+		return dev_err_probe(ab->dev, ret, "failed to get WLAN supplies\n");
+
+	ab_ahb->num_vregs = ARRAY_SIZE(supplies);
+
+	return 0;
 }
 
 static void ath11k_ahb_init_qmi_ce_config(struct ath11k_base *ab)
@@ -1187,6 +1219,10 @@ static int ath11k_ahb_probe(struct platform_device *pdev)
 	ab->hw_rev = hw_rev;
 	ab->fw_mode = ATH11K_FIRMWARE_MODE_NORMAL;
 	platform_set_drvdata(pdev, ab);
+
+	ret = ath11k_ahb_get_wcn6750_supplies(ab);
+	if (ret)
+		goto err_core_free;
 
 	ret = ath11k_pcic_register_pci_ops(ab, pci_ops);
 	if (ret) {
