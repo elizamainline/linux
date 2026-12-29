@@ -1747,8 +1747,8 @@ static const u16 *a6xx_gmu_rpmh_read_arc(const char *id, size_t *count)
 		return vals;
 
 	*count >>= 1;
-	/* Exclude the trailing zero paddings if there are any */
-	while (*count && !vals[*count - 1])
+	/* Keep level zero even if it is the only level, as on Eliza's GMxC. */
+	while (*count > 1 && !vals[*count - 1])
 		(*count)--;
 
 	if (!*count)
