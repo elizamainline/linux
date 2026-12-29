@@ -1225,6 +1225,13 @@ static int iommu_create_device_direct_mappings(struct iommu_domain *domain,
 		    !iommu_is_dma_domain(domain))
 			continue;
 
+		if (domain->ops->prepare_direct_mappings) {
+			ret = domain->ops->prepare_direct_mappings(domain, dev);
+			if (ret)
+				goto out;
+			pg_size = 1UL << __ffs(domain->pgsize_bitmap);
+		}
+
 		start = ALIGN(entry->start, pg_size);
 		end   = ALIGN(entry->start + entry->length, pg_size);
 

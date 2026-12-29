@@ -761,6 +761,8 @@ struct iommu_ops {
  * * <others>	- treated as ENODEV by the caller. Use is discouraged
  * @set_dev_pasid: set or replace an iommu domain to a pasid of device. The pasid of
  *                 the device should be left in the old config in error case.
+ * @prepare_direct_mappings: optionally initialise a DMA domain before mapping
+ *                           firmware regions. May be called for each region.
  * @map_pages: map a physically contiguous set of pages of the same size to
  *             an iommu domain.
  * @unmap_pages: unmap a number of pages of the same size from an iommu domain
@@ -790,6 +792,8 @@ struct iommu_domain_ops {
 	int (*set_dev_pasid)(struct iommu_domain *domain, struct device *dev,
 			     ioasid_t pasid, struct iommu_domain *old);
 
+	int (*prepare_direct_mappings)(struct iommu_domain *domain,
+				       struct device *dev);
 	int (*map_pages)(struct iommu_domain *domain, unsigned long iova,
 			 phys_addr_t paddr, size_t pgsize, size_t pgcount,
 			 int prot, gfp_t gfp, size_t *mapped);
